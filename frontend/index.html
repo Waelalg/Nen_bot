@@ -109,7 +109,7 @@
       margin-top: 22px;
     }
 
-    .badge, .source-chip {
+    .badge, .meta-chip {
       border: 1px solid var(--line);
       border-radius: 999px;
       padding: 8px 11px;
@@ -431,14 +431,15 @@
           <button type="button" data-prompt="Tell me about Naruto">Out-of-scope refusal test</button>
         </div>
         <div class="note">
-          Start the backend with <code>uvicorn backend.app.main:app --reload</code>. If needed, set <code>API_BASE</code> in this file for a different backend URL.
+          The demo uses the same backend host by default. For local testing, run FastAPI on port 8000 and serve this page on port 5500.
         </div>
       </aside>
     </section>
   </main>
 
   <script>
-    const API_BASE = "http://localhost:8000";
+    const API_BASE = localStorage.getItem("nenbot_api_base")
+      || (location.protocol === "file:" || location.port === "5500" ? "http://localhost:8000" : "");
     const chat = document.getElementById("chat");
     const input = document.getElementById("message");
     const form = document.getElementById("chatForm");
@@ -481,7 +482,7 @@
       row.className = "meta";
       meta.forEach((item) => {
         const chip = document.createElement("span");
-        chip.className = "source-chip";
+          chip.className = "meta-chip";
         chip.textContent = item;
         row.appendChild(chip);
       });
@@ -490,26 +491,21 @@
     }
 
     function buildMeta(payload, originalText) {
-      const sources = payload.sources && payload.sources.length ? payload.sources : ["no sources"];
       const meta = [
-        `intent: ${payload.intent}`,
-        `type: ${payload.question_type || "unknown"}`,
-        `memory: ${payload.memory_used ? "used" : "new"}`,
+        payload.intent === "team_info" ? "Team info" : payload.intent === "hxh_knowledge" ? "Hunter x Hunter" : "Scope guard",
+        `Style: ${formatQuestionType(payload.question_type || "unknown")}`,
       ];
-      if (payload.normalized_query && payload.normalized_query.toLowerCase() !== originalText.toLowerCase()) {
-        meta.push(`normalized: ${payload.normalized_query}`);
-      }
-      if (payload.detected_entities && payload.detected_entities.length) {
-        meta.push(`entity: ${payload.detected_entities.join(", ")}`);
-      }
       if (payload.matched_member) {
-        meta.push(`member: ${payload.matched_member}`);
+        meta.push(`Team member: ${payload.matched_member}`);
+      } else if (payload.detected_entities && payload.detected_entities.length) {
+        meta.push(`Topic: ${payload.detected_entities[0]}`);
       }
-      if (payload.matched_alias) {
-        meta.push(`matched: ${payload.matched_alias}`);
-      }
-      meta.push(`sources: ${sources.join(", ")}`);
+      meta.push(payload.memory_used ? "Memory used" : "New session context");
       return meta;
+    }
+
+    function formatQuestionType(value) {
+      return value.replaceAll("_", " ");
     }
 
     function addTyping() {

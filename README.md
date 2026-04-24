@@ -11,9 +11,9 @@ NENBOT is a competition-ready Retrieval-Augmented Generation chatbot specialized
 - Dynamic question typing for identity, definition, explanation, list, comparison, arc summary, ability, relationship, team profile, team field, memory follow-up, and refusal answers.
 - Session memory with the last 8 user-assistant interactions.
 - Memory state for last Hunter x Hunter entity and last team member, enabling pronoun follow-ups.
-- Source-grounded RAG responses with source filenames returned to the UI.
+- Source-grounded RAG responses internally, with public-safe metadata shown in the UI.
 - Polite refusals for math, politics, sports, programming, unrelated anime, and general questions.
-- FastAPI backend with `/chat`, `/reset`, `/health`, `/ingest`, `/team`, and `/sources`.
+- FastAPI backend with `/chat`, `/chat/stream`, `/reset`, `/health`, `/ingest`, `/team`, and optional debug `/sources`.
 - Real-time streamed answers through `/chat/stream` using FastAPI `StreamingResponse` and Groq `stream=True`.
 - Polished single-page frontend for live demos.
 
@@ -143,7 +143,13 @@ uvicorn backend.app.main:app --reload
 
 7. Open the frontend.
 
-Open `frontend/index.html` directly, or serve the project:
+For hosted/same-origin mode, open:
+
+```text
+http://127.0.0.1:8000/
+```
+
+You can also serve the static frontend separately for local testing:
 
 ```powershell
 python -m http.server 5500
@@ -154,7 +160,7 @@ Then visit `http://localhost:5500/frontend/index.html`.
 ## API
 
 - `GET /health`: service status and indexed chunk count.
-- `POST /chat`: chat with domain guard, memory, retrieval, and source return.
+- `POST /chat`: chat with domain guard, memory, retrieval, and metadata.
 - `POST /chat/stream`: same behavior as `/chat`, but streams answer tokens as Server-Sent Events and sends final metadata.
 - `POST /reset`: clear one session's memory.
 - `POST /ingest`: rebuild ChromaDB from local Hunter x Hunter files.
@@ -183,7 +189,14 @@ Example:
 
 ## Streaming Response Mode
 
-NENBOT supports real-time streamed answers through `/chat/stream`. The backend performs intent detection, retrieval, prompt construction, then uses Groq streaming mode for Hunter x Hunter answers. Team answers and refusals are deterministic and streamed as small chunks. The frontend renders tokens as soon as they arrive and displays final metadata chips after the stream completes.
+NENBOT supports real-time streamed answers through `/chat/stream`. The backend performs intent detection, retrieval, prompt construction, then uses Groq streaming mode for Hunter x Hunter answers. Team answers and refusals are deterministic and streamed as small chunks. The frontend renders tokens as soon as they arrive and displays public-safe metadata chips after the stream completes.
+
+## Hosting Notes
+
+- Never put `GROQ_API_KEY` in frontend code. Keep it only in the server environment or `.env` on the backend host.
+- The frontend uses same-origin API calls when hosted with the backend. For local development on port 5500, it falls back to `http://localhost:8000`.
+- For a separate frontend/backend deployment, set `localStorage.nenbot_api_base` in the browser or replace API routing at the hosting layer. Do not store secrets in localStorage.
+- Do not commit `.env` or generated `backend/chroma_db/`; both are ignored.
 
 ```text
 User

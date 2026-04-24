@@ -85,7 +85,7 @@ Team information is stored in `backend/data/team/team.json`. The system performs
 
 ## Streaming Response Mode
 
-NENBOT provides `/chat/stream` for real-time demo answers. The backend returns Server-Sent Events using FastAPI `StreamingResponse`. For Hunter x Hunter answers, Groq is called with `stream=True`. For team information, smalltalk, and refusals, deterministic text is streamed in small chunks. At the end, the backend sends a metadata event containing intent, question type, normalized query, detected entities, matched team member, memory status, and sources.
+NENBOT provides `/chat/stream` for real-time demo answers. The backend returns Server-Sent Events using FastAPI `StreamingResponse`. For Hunter x Hunter answers, Groq is called with `stream=True`. For team information, smalltalk, and refusals, deterministic text is streamed in small chunks. At the end, the backend sends metadata for the UI. The public frontend displays only safe metadata such as topic, answer style, team member, and memory status.
 
 ## Error Handling
 
@@ -96,7 +96,7 @@ The system validates empty messages and session ids with Pydantic. It returns us
 Add screenshots here before PDF export:
 
 - Frontend home screen.
-- Hunter x Hunter answer with source chips.
+- Hunter x Hunter answer with public-safe metadata chips.
 - Follow-up question using memory.
 - Team information answer.
 - Out-of-scope refusal.

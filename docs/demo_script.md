@@ -17,7 +17,7 @@ Ask:
 Who is Killua Zoldyck?
 ```
 
-Expected result: NENBOT explains Killua using Hunter x Hunter context and shows source chips.
+Expected result: NENBOT explains Killua using Hunter x Hunter context and shows public-safe metadata chips.
 
 ## 3. Memory Follow-Up
 
